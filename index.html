@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SECURE ACCESS - RECOVERED</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cyan: #00fff7; --magenta: #ff00c8; --yellow: #ffe600;
+    --red: #ff2233; --green: #00ff88; --bg: #050510;
+    --panel: #080820; --border: #00fff744;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh; background: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Orbitron', monospace; overflow: hidden; position: relative;
+  }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background: repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,255,247,0.025) 2px, rgba(0,255,247,0.025) 4px);
+    pointer-events: none; z-index: 999;
+  }
+  .container {
+    position: relative; z-index: 10; width: 420px;
+    background: var(--panel); border: 2px solid var(--cyan);
+    box-shadow: 0 0 20px var(--cyan);
+    padding: 36px 32px 32px;
+    clip-path: polygon(0 0, calc(100% - 24px) 0, 100% 24px, 100% 100%, 24px 100%, 0 calc(100% - 24px));
+  }
+  .title { font-family: 'Press Start 2P', cursive; font-size: 13px; color: var(--cyan); text-align: center; margin-bottom: 20px; text-shadow: 0 0 10px var(--cyan); }
+  .hp-bar-wrap { margin-bottom: 20px; }
+  .hp-label { font-family:'Press Start 2P'; font-size:7px; color:var(--yellow); display:flex; justify-content:space-between; margin-bottom: 5px;}
+  .hp-track { height: 10px; background: #000; border: 1px solid var(--cyan); position: relative; }
+  .hp-fill { height: 100%; background: var(--green); width: 100%; transition: width 0.4s; }
+  .hp-fill.two { background: var(--yellow); width: 66%; }
+  .hp-fill.one { background: var(--red); width: 33%; }
+  .pin-display { display: flex; justify-content: center; gap: 16px; margin-bottom: 28px; }
+  .pin-slot { width: 50px; height: 60px; border: 2px solid #1a3a3a; background: #020c10; display: flex; align-items: center; justify-content: center; }
+  .pin-slot.active { border-color: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
+  .pin-slot.filled { border-color: var(--magenta); }
+  .pin-slot.success { border-color: var(--green); box-shadow: 0 0 15px var(--green); }
+  .pin-slot.error { border-color: var(--red); animation: shake 0.2s infinite; }
+  .pin-pip { width: 12px; height: 12px; border-radius: 50%; background: var(--magenta); display:none; }
+  .pin-slot.filled .pin-pip { display:block; }
+  .keypad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .key { background: #0a0a20; border: 1px solid #1a2a3a; color: var(--cyan); font-family: 'Press Start 2P'; font-size: 12px; padding: 15px; cursor: pointer; }
+  .key:hover { background: var(--cyan); color: #000; }
+  .status { text-align: center; font-family: 'Press Start 2P'; font-size: 8px; margin-top: 15px; color: var(--cyan); }
+  .success-screen { display: none; text-align: center; }
+  .success-img-wrap { border: 2px solid var(--green); margin: 15px 0; overflow: hidden; }
+  .success-img-wrap img { width: 100%; display: block; height: auto; }
+  .hidden { display: none; }
+  @keyframes shake { 0% { transform: translateX(0); } 50% { transform: translateX(5px); } 100% { transform: translateX(0); } }
+</style>
+</head>
+<body>
+
+<div class="container" id="mainContainer">
+  <div id="lockPanel">
+    <div class="title">SECURE ACCESS</div>
+    <div class="hp-bar-wrap">
+      <div class="hp-label"><span>TENTATIVI</span><span id="hpText">3/3</span></div>
+      <div class="hp-track"><div class="hp-fill" id="hpFill"></div></div>
+    </div>
+    <div class="pin-display">
+      <div class="pin-slot" id="s0"><div class="pin-pip"></div></div>
+      <div class="pin-slot" id="s1"><div class="pin-pip"></div></div>
+      <div class="pin-slot" id="s2"><div class="pin-pip"></div></div>
+      <div class="pin-slot" id="s3"><div class="pin-pip"></div></div>
+    </div>
+    <div class="keypad">
+      <button class="key" onclick="press('1')">1</button>
+      <button class="key" onclick="press('2')">2</button>
+      <button class="key" onclick="press('3')">3</button>
+      <button class="key" onclick="press('4')">4</button>
+      <button class="key" onclick="press('5')">5</button>
+      <button class="key" onclick="press('6')">6</button>
+      <button class="key" onclick="press('7')">7</button>
+      <button class="key" onclick="press('8')">8</button>
+      <button class="key" onclick="press('9')">9</button>
+      <button class="key" style="color:var(--magenta)" onclick="del()">DEL</button>
+      <button class="key" onclick="press('0')">0</button>
+    </div>
+    <div class="status" id="statusMsg">IN ATTESA...</div>
+  </div>
+
+  <div class="success-screen" id="successPanel">
+    <div style="color:var(--green); font-family:'Press Start 2P'; font-size:10px;">✓ ACCESSO GARANTITO</div>
+    <div class="success-img-wrap">
+      <img id="protectedImg" src="" alt="Sbloccata">
+    </div>
+    <button class="key" onclick="location.reload()">RE-LOCK</button>
+  </div>
+</div>
+
+<script>
+  const CORRECT_PIN = '6344';
+  // Ho sostituito il base64 corrotto con un'immagine di esempio funzionante
+  const IMG_URL = 'https://picsum.photos/400/300?grayscale'; 
+  
+  let entered = '';
+  let lives = 3;
+
+  function updateSlots() {
+    for (let i = 0; i < 4; i++) {
+      const slot = document.getElementById('s'+i);
+      slot.className = 'pin-slot';
+      if (i < entered.length) slot.classList.add('filled');
+      if (i === entered.length) slot.classList.add('active');
+    }
+  }
+
+  function press(num) {
+    if (lives <= 0 || entered.length >= 4) return;
+    entered += num;
+    updateSlots();
+    if (entered.length === 4) setTimeout(check, 300);
+  }
+
+  function del() {
+    entered = entered.slice(0, -1);
+    updateSlots();
+  }
+
+  function check() {
+    if (entered === CORRECT_PIN) {
+      document.getElementById('lockPanel').classList.add('hidden');
+      document.getElementById('successPanel').style.display = 'block';
+      document.getElementById('protectedImg').src = IMG_URL;
+    } else {
+      lives--;
+      updateHP();
+      if (lives <= 0) {
+        document.getElementById('statusMsg').textContent = "SISTEMA BLOCCATO";
+        document.getElementById('statusMsg').style.color = "red";
+      } else {
+        document.getElementById('statusMsg').textContent = "PIN ERRATO!";
+        setTimeout(() => {
+            entered = '';
+            updateSlots();
+            document.getElementById('statusMsg').textContent = "IN ATTESA...";
+        }, 1000);
+      }
+    }
+  }
+
+  function updateHP() {
+    const fill = document.getElementById('hpFill');
+    document.getElementById('hpText').textContent = lives + '/3';
+    if (lives === 2) fill.classList.add('two');
+    if (lives === 1) fill.classList.add('one');
+    if (lives === 0) fill.style.width = '0%';
+  }
+  
+  updateSlots();
+</script>
+</body>
+</html>
